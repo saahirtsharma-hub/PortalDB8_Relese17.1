@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows 10 Professional - Portal Edition v300.1</title>
+    <style>
+        :root {
+            --win8-purple: #68217a;
+            --win8-blue: #0078d7;
+            --win8-orange: #d24726;
+            --win8-teal: #008a00;
+            --win8-green: #10893e;
+            --win8-magenta: #ff0097;
+            --win8-red: #E81123;
+            --win8-yellow: #FFB900;
+            --bg-primary-light: #ffffff;
+            --bg-secondary-light: #f5f5f5;
+            --text-primary-light: #000000;
+            --text-secondary-light: #666666;
+            --border-light: rgba(0, 0, 0, 0.1);
+            --bg-primary: rgba(15, 15, 15, 0.98);
+            --bg-secondary: rgba(30, 30, 30, 0.85);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --hover-color: rgba(255, 255, 255, 0.12);
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --taskbar-height: 50px;
+            --start-menu-width: 900px;
+            --start-menu-height: 650px;
+            --portal-size: 100px;
+            --portal-height: 125px;
+            --icon-size: 60px;
+            --sidebar-width: 48px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Frutiger', Arial, sans-serif;
+            color: var(--text-primary);
+            background-color: #000;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body.light-theme {
+            --bg-primary: var(--bg-primary-light);
+            --bg-secondary: var(--bg-secondary-light);
+            --text-primary: var(--text-primary-light);
+            --text-secondary: var(--text-secondary-light);
+            --border-color: var(--border-light);
+            --hover-color: rgba(0, 0, 0, 0.05);
+        }
+
+        #desktop {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            background: linear-gradient(90deg, #FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #9400D3);
+            background-size: 400% 400%;
+            animation: rainbowShift 15s ease infinite;
+            background-attachment: fixed;
+            z-index: 1;
+            transition: filter 0.3s ease;
+            overflow: hidden;
+        }
+
+        @keyframes rainbowShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body.light-theme #desktop {
+            background: linear-gradient(90deg, #FF6B9D, #FFC75F, #845EC2, #00D2FC, #FF9671, #F9F871, #00C9A7);
+            background-size: 400% 400%;
+            animation: rainbowShift 15s ease infinite;
+        }
+
+        /* PROPER UNICORN - SVG STYLE */
+        #unicorn {
+            position: fixed;
+            bottom: calc(var(--taskbar-height) + 40px);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            width: 200px;
+            height: 200px;
+            animation: unicornBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes unicornBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-40px); }
+        }
+
+        /* Unicorn SVG Container */
+        .unicorn-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 8px 20px rgba(255, 192, 203, 0.6));
+        }
+
+        #desktop-scroller {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: var(--taskbar-height);
+            overflow-y: auto;
+            padding: 45px;
+            z-index: 5;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+
+        #desktop-scroller::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #desktop-scroller::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #desktop-scroller::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .portal-category {
+            margin-bottom: 40px;
+        }
+
+        .category-header {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--win8-blue);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .cat-btn {
+            background: rgba(0, 120, 215, 0.2);
+            border: 1px solid var(--win8-blue);
+            color: var(--win8-blue);
+            padding: 4px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn:hover {
+            background: rgba(0, 120, 215, 0.4);
+        }
+
+        #portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, var(--portal-size));
+            grid-auto-rows: var(--portal-height);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .portal {
+            width: var(--portal-size);
+            height: var(--portal-height);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .portal:hover:not(.edit-active .portal) {
+            background: var(--hover-color);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .portal.favorite {
+            border: 2px solid var(--win8-yellow);
+            background: rgba(255, 185, 0, 0.1);
+        }
+
+        .icon-box {
+            width: var(--icon-size);
+            height: var(--icon-size);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s ease;
+        }
+
+        .portal:hover:not(.edit-active .portal) .icon-box {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .label {
+            font-size: 11px;
+            text-align: center;
+            text-shadow: 0 1px 4px #000;
+            line-height: 1.2;
+            word-break: break-word;
+            color: var(--text-primary);
+        }
+
+        .favorite-star {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            background: var(--win8-yellow);
+            color: #000;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+        }
+
+        .portal.favorite .favorite-star,
+        .edit-active .portal .favorite-star {
+            display: flex;
+        }
+
+        .favorite-star:hover {
+            transform: scale(1.2) rotate(20deg);
+        }
+
+        .edit-active .portal {
+            animation: wiggle 0.4s infinite ease-in-out;
+        }
+
+        .portal .close-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--win8-red);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            border: 2px solid rgba(0, 0, 0, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .portal .close-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .edit-active .portal .close-btn {
+            display: flex;
+        }
+
+        @keyframes wiggle {
+            0% { transform: rotate(2deg); }
+            50% { transform: rotate(-2deg); }
+            100% { transform: rotate(2deg); }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .portal {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        #start-menu {
+            position: absolute;
+            bottom: var(--taskbar-height);
+            left: 0;
+            width: var(--start-menu-width);
+            height: var(--start-menu-height);
+            background: var(--bg-primary);
+            backdrop-filter: blur(50px) saturate(200%);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: none;
+            flex-direction: row;
+            box-shadow: 0 15px 60px rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        #start-menu.open {
+            display: flex;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            border-right: 1px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .side-btn {
+            width: 100%;
+            height: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .side-btn:hover {
+            background: var(--hover-color);
+        }
+
+        .spacer {
+            flex-grow: 1;
+        }
+
+        .all-apps-section {
+            width: 300px;
+            padding: 20px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            outline: none;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .search-bar:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--win8-blue);
+            box-shadow: 0 0 8px rgba(0, 120, 215, 0.3);
+        }
+
+        .search-bar::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .app-list-engine {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .app-list-engine::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .app-list-engine::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        .app-item {
+            padding: 10px 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .app-item:hover {
+            background: var(--hover-color);
+            transform: translateX(4px);
+        }
+
+        .app-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--win8-blue);
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .tiles-section {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .tile {
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .tile:hover {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .tile:hover::before {
+            opacity: 1;
+        }
+
+        .tile span {
+            font-size: 11px;
+            margin-top: 10px;
+            z-index: 1;
+            font-weight: 500;
+        }
+
+        #taskbar {
+            height: var(--taskbar-height);
+            width: 100%;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            padding: 0 15px;
+            gap: 15px;
+        }
+
+        #start-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            border: none;
+            background: transparent;
+        }
+
+        #start-btn:hover {
+            background: var(--hover-color);
+        }
+
+        #start-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-primary);
+        }
+
+        .taskbar-action {
+            padding: 0 12px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            font-size: 13px;
+            white-space: nowrap;
+            background: transparent;
+            border: none;
+        }
+
+        .taskbar-action:hover {
+            background: var(--hover-color);
+        }
+
+        .taskbar-action span {
+            margin-right: 6px;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 18px;
+        }
+
+        .theme-toggle:hover {
+            background: var(--hover-color);
+        }
+
+        .tray {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            padding-left: 15px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        #sys-clock {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            min-width: 60px;
+        }
+
+        .notification-badge {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 4px;
+            background: transparent;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 18px;
+        }
+
+        .notification-badge:hover {
+            background: var(--hover-color);
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--win8-red);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .bg-purple { background-color: var(--win8-purple); }
+        .bg-blue { background-color: var(--win8-blue); }
+        .bg-orange { background-color: var(--win8-orange); }
+        .bg-teal { background-color: var(--win8-teal); }
+        .bg-green { background-color: var(--win8-green); }
+        .bg-magenta { background-color: var(--win8-magenta); }
+
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+            min-width: 380px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--win8-blue);
+            box-shadow: 0 0 8px rgba(0, 120, 215, 0.3);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--win8-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1084d7;
+            box-shadow: 0 4px 12px rgba(0, 120, 215, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --start-menu-width: 85vw;
+                --start-menu-height: 75vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --start-menu-width: 95vw;
+                --start-menu-height: 90vh;
+                --taskbar-height: 45px;
+            }
+
+            #start-menu {
+                width: 95vw !important;
+                height: 90vh !important;
+                flex-direction: column;
+            }
+
+            .all-apps-section {
+                width: 100% !important;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                max-height: 40%;
+            }
+
+            .tiles-section {
+                width: 100% !important;
+            }
+
+            .tile-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            #portal-grid {
+                grid-template-columns: repeat(auto-fill, 80px);
+                grid-auto-rows: 100px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div id="desktop">
+    <!-- PROPER CUTE UNICORN -->
+    <div id="unicorn">
+        <svg class="unicorn-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Back legs -->
+            <ellipse cx="70" cy="140" rx="8" ry="35" fill="#FFB6D9" opacity="0.8"/>
+            <ellipse cx="110" cy="140" rx="8" ry="35" fill="#FFB6D9" opacity="0.8"/>
+            
+            <!-- Back hooves -->
+            <ellipse cx="70" cy="175" rx="12" ry="8" fill="#FFD700"/>
+            <ellipse cx="110" cy="175" rx="12" ry="8" fill="#FFD700"/>
+            
+            <!-- Body -->
+            <ellipse cx="100" cy="105" rx="45" ry="35" fill="#FFB6D9"/>
+            <ellipse cx="100" cy="105" rx="45" ry="35" fill="url(#bodyGradient)"/>
+            
+            <!-- Neck -->
+            <path d="M 75 75 Q 70 85 75 95 L 85 95 Q 85 85 85 75 Z" fill="#FFB6D9"/>
+            
+            <!-- Head -->
+            <ellipse cx="70" cy="60" rx="20" ry="25" fill="#FFB6D9"/>
+            
+            <!-- Snout -->
+            <ellipse cx="55" cy="70" rx="12" ry="10" fill="#FFD6E8"/>
+            
+            <!-- Nose -->
+            <ellipse cx="50" cy="72" rx="5" ry="4" fill="#FF1493"/>
+            
+            <!-- Eyes -->
+            <circle cx="65" cy="50" r="6" fill="#ffffff"/>
+            <circle cx="80" cy="50" r="6" fill="#ffffff"/>
+            <circle cx="66" cy="50" r="3.5" fill="#8B4513"/>
+            <circle cx="81" cy="50" r="3.5" fill="#8B4513"/>
+            <circle cx="67" cy="48" r="1.5" fill="#ffffff"/>
+            <circle cx="82" cy="48" r="1.5" fill="#ffffff"/>
+            
+            <!-- Rosy Cheeks -->
+            <ellipse cx="45" cy="62" rx="8" ry="6" fill="#FF69B4" opacity="0.4"/>
+            <ellipse cx="95" cy="62" rx="8" ry="6" fill="#FF69B4" opacity="0.4"/>
+            
+            <!-- Ears -->
+            <path d="M 60 35 Q 55 20 60 15 Q 65 20 65 35 Z" fill="#FFB6D9" stroke="#FF69B4" stroke-width="1"/>
+            <path d="M 80 35 Q 85 20 80 15 Q 75 20 75 35 Z" fill="#FFB6D9" stroke="#FF69B4" stroke-width="1"/>
+            
+            <!-- Horn -->
+            <path d="M 70 15 L 68 -5 L 70 5 L 72 -5 Z" fill="url(#hornGradient)" stroke="#FFD700" stroke-width="1"/>
+            
+            <!-- Mane -->
+            <path d="M 70 40 Q 65 30 60 35 Q 65 35 70 40 Z" fill="#FF1493"/>
+            <path d="M 75 37 Q 70 25 65 32 Q 70 35 75 37 Z" fill="#FF69B4"/>
+            <path d="M 80 38 Q 75 28 70 35 Q 75 36 80 38 Z" fill="#FFB6D9"/>
+            
+            <!-- Front legs -->
+            <ellipse cx="85" cy="135" rx="8" ry="38" fill="#FFB6D9" opacity="0.8"/>
+            <ellipse cx="125" cy="135" rx="8" ry="38" fill="#FFB6D9" opacity="0.8"/>
+            
+            <!-- Front hooves -->
+            <ellipse cx="85" cy="173" rx="12" ry="8" fill="#FFD700"/>
+            <ellipse cx="125" cy="173" rx="12" ry="8" fill="#FFD700"/>
+            
+            <!-- Tail -->
+            <path d="M 145 100 Q 170 90 180 60 Q 175 85 165 105 Q 155 120 145 110 Z" fill="#FF1493"/>
+            <path d="M 148 102 Q 172 95 182 65 Q 177 88 167 107 Q 157 118 148 110 Z" fill="#FF69B4" opacity="0.8"/>
+            <path d="M 150 105 Q 173 102 183 75 Q 178 92 170 110 Q 160 118 150 112 Z" fill="#FFB6D9" opacity="0.6"/>
+            
+            <!-- Gradients -->
+            <defs>
+                <linearGradient id="bodyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#FFB6D9;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#FFC0CB;stop-opacity:1" />
+                </linearGradient>
+                <linearGradient id="hornGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#FFE55C;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#FFD700;stop-opacity:1" />
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    <div id="desktop-scroller">
+        <div id="portal-categories-container">
+            <!-- Categories rendered by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Start Menu -->
+    <div id="start-menu">
+        <div class="sidebar">
+            <button class="side-btn" onclick="toggleStart()" title="Close">✕</button>
+            <div class="spacer"></div>
+            <button class="side-btn" onclick="toggleEditMode()" title="Edit Portals">✏️</button>
+            <button class="side-btn" onclick="sortPortals()" title="Sort">🔄</button>
+            <button class="side-btn" onclick="showSettings()" title="Settings">⚙️</button>
+        </div>
+        
+        <div class="all-apps-section">
+            <div>
+                <input type="text" class="search-bar" id="sys-search" placeholder="Search apps..." onkeyup="filterApps()">
+            </div>
+            <div class="app-list-engine" id="everything-list">
+                <!-- App list rendered by JavaScript -->
+            </div>
+        </div>
+
+        <div class="tiles-section">
+            <div class="section-title">Google Productivity Hub</div>
+            <div class="tile-grid">
+                <div class="tile bg-blue" onclick="openURL('https://docs.google.com')">
+                    <span>📄</span>
+                    <span>Docs</span>
+                </div>
+                <div class="tile bg-green" onclick="openURL('https://sheets.google.com')">
+                    <span>📊</span>
+                    <span>Sheets</span>
+                </div>
+                <div class="tile bg-orange" onclick="openURL('https://slides.google.com')">
+                    <span>🖼️</span>
+                    <span>Slides</span>
+                </div>
+                <div class="tile bg-purple" onclick="openURL('https://forms.google.com')">
+                    <span>📝</span>
+                    <span>Forms</span>
+                </div>
+                <div class="tile bg-teal" onclick="openURL('https://drive.google.com')">
+                    <span>📁</span>
+                    <span>Drive</span>
+                </div>
+                <div class="tile bg-magenta" onclick="openURL('https://youtube.com')">
+                    <span>🎬</span>
+                    <span>YouTube</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Taskbar -->
+    <div id="taskbar">
+        <button id="start-btn" onclick="toggleStart()" title="Start Menu">
+            <svg viewBox="0 0 88 88" fill="currentColor">
+                <path d="M0 12.402l35.687-4.86.016 34.423-35.67.203zm35.67 33.525l-.016 34.451-35.67-4.902-.002-33.773zM39.117 7.105L88 0v41.921l-48.883.422zm48.883 38.825L88 88l-48.883-6.938V46.335z"/>
+            </svg>
+        </button>
+        <button class="taskbar-action" onclick="createPortalDialog()" title="Add Portal">
+            <span>➕</span> New Portal
+        </button>
+        <button class="taskbar-action" onclick="showFavorites()" title="Favorites">
+            <span>⭐</span> Favorites
+        </button>
+        <div style="flex-grow: 1;"></div>
+        <button class="notification-badge" onclick="showNotifications()" title="Notifications">
+            🔔
+            <span class="badge-count" id="notif-badge">3</span>
+        </button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+            🌙
+        </button>
+        <div class="tray">
+            <span id="sys-clock">10:00 AM</span>
+        </div>
+    </div>
+</div>
+
+<!-- Portal Form Modal -->
+<div class="modal-backdrop" id="portal-modal">
+    <div class="modal-content">
+        <div class="modal-title">Create New Portal</div>
+        <div class="form-group">
+            <label class="form-label">Portal Name</label>
+            <input type="text" class="form-input" id="portal-name" placeholder="e.g., GitHub, Trello">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Web Address</label>
+            <input type="text" class="form-input" id="portal-url" placeholder="e.g., github.com">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Icon (Emoji)</label>
+            <input type="text" class="form-input" id="portal-icon" placeholder="🌐" maxlength="2">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" class="form-input" id="portal-category" placeholder="e.g., Work, Gaming, Tools">
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-secondary" onclick="closePortalModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveNewPortal()">Create</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CONFIG = {
+        STORAGE_KEY: 'portal_registry_v3',
+        FAVORITES_KEY: 'portal_favorites_v3',
+        THEME_KEY: 'theme_preference_v3',
+        SEARCH_HISTORY_KEY: 'search_history_v3',
+        DEFAULT_ICON: '🌐',
+        SYSTEM_APPS: [
+            'Calculator', 'Camera', 'Edge Browser', 'Maps', 'Photos', 
+            'Settings', 'Weather', 'Mail', 'Calendar', 'Store'
+        ],
+        MAX_SEARCH_HISTORY: 5,
+    };
+
+    const DEFAULT_PORTALS = [
+        { name: 'Google Docs', icon: '📄', url: 'https://docs.google.com', category: 'Productivity' },
+        { name: 'Google Sheets', icon: '📊', url: 'https://sheets.google.com', category: 'Productivity' },
+        { name: 'Google Slides', icon: '🖼️', url: 'https://slides.google.com', category: 'Productivity' },
+        { name: 'Google Forms', icon: '📝', url: 'https://forms.google.com', category: 'Productivity' },
+        { name: 'Google Drive', icon: '📁', url: 'https://drive.google.com', category: 'Productivity' },
+        { name: 'YouTube', icon: '🎬', url: 'https://youtube.com', category: 'Media' },
+    ];
+
+    let userPortals = [];
+    let favorites = [];
+    let searchHistory = [];
+    let isEditMode = false;
+    let isDarkTheme = true;
+
+    function bootSystem() {
+        loadTheme();
+        loadPortals();
+        loadFavorites();
+        loadSearchHistory();
+        renderPortalGrid();
+        renderAppsList();
+        startSystemClock();
+        setupEventListeners();
+    }
+
+    function loadTheme() {
+        const saved = localStorage.getItem(CONFIG.THEME_KEY);
+        isDarkTheme = saved ? JSON.parse(saved) : true;
+        applyTheme();
+    }
+
+    function loadPortals() {
+        const saved = localStorage.getItem(CONFIG.STORAGE_KEY);
+        userPortals = saved ? JSON.parse(saved) : [...DEFAULT_PORTALS];
+        savePortals();
+    }
+
+    function loadFavorites() {
+        const saved = localStorage.getItem(CONFIG.FAVORITES_KEY);
+        favorites = saved ? JSON.parse(saved) : [];
+    }
+
+    function loadSearchHistory() {
+        const saved = localStorage.getItem(CONFIG.SEARCH_HISTORY_KEY);
+        searchHistory = saved ? JSON.parse(saved) : [];
+    }
+
+    function savePortals() {
+        localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(userPortals));
+    }
+
+    function saveFavorites() {
+        localStorage.setItem(CONFIG.FAVORITES_KEY, JSON.stringify(favorites));
+    }
+
+    function saveSearchHistory() {
+        localStorage.setItem(CONFIG.SEARCH_HISTORY_KEY, JSON.stringify(searchHistory));
+    }
+
+    function setupEventListeners() {
+        document.getElementById('desktop-scroller').addEventListener('click', (e) => {
+            if (e.target.id === 'desktop-scroller') closeStartMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeStartMenu();
+            if (e.key === 'Enter' && document.getElementById('portal-modal').classList.contains('active')) {
+                saveNewPortal();
+            }
+        });
+    }
+
+    function toggleTheme() {
+        isDarkTheme = !isDarkTheme;
+        applyTheme();
+        localStorage.setItem(CONFIG.THEME_KEY, JSON.stringify(isDarkTheme));
+    }
+
+    function applyTheme() {
+        document.body.classList.toggle('light-theme', !isDarkTheme);
+        const themeBtn = document.querySelector('.theme-toggle');
+        themeBtn.textContent = isDarkTheme ? '🌙' : '☀️';
+    }
+
+    function renderPortalGrid() {
+        const container = document.getElementById('portal-categories-container');
+        container.innerHTML = '';
+
+        const categories = {};
+        userPortals.forEach(portal => {
+            const cat = portal.category || 'Uncategorized';
+            if (!categories[cat]) categories[cat] = [];
+            categories[cat].push(portal);
+        });
+
+        Object.keys(categories).sort().forEach(catName => {
+            const catDiv = document.createElement('div');
+            catDiv.className = 'portal-category';
+            
+            const header = document.createElement('div');
+            header.className = 'category-header';
+            header.innerHTML = `
+                <span>${catName} (${categories[catName].length})</span>
+                <div class="category-actions">
+                    <button class="cat-btn" onclick="expandCategory(this)">▼</button>
+                </div>
+            `;
+            catDiv.appendChild(header);
+
+            const grid = document.createElement('div');
+            grid.id = `grid-${catName}`;
+            grid.className = 'portal-grid';
+
+            categories[catName].forEach((portal, idx) => {
+                const isFav = favorites.includes(portal.name);
+                const portalEl = document.createElement('div');
+                portalEl.className = `portal ${isFav ? 'favorite' : ''}`;
+                portalEl.innerHTML = `
+                    <div class="favorite-star" onclick="toggleFavorite(event, '${portal.name}')" title="Add to Favorites">⭐</div>
+                    <div class="close-btn" onclick="deletePortal(event, '${portal.name}')" title="Delete">×</div>
+                    <div class="icon-box">${portal.icon}</div>
+                    <div class="label">${portal.name}</div>
+                `;
+                portalEl.addEventListener('click', () => {
+                    if (!isEditMode) openURL(portal.url);
+                });
+                grid.appendChild(portalEl);
+            });
+
+            catDiv.appendChild(grid);
+            container.appendChild(catDiv);
+        });
+    }
+
+    function expandCategory(btn) {
+        btn.parentElement.parentElement.parentElement.classList.toggle('collapsed');
+        btn.textContent = btn.textContent === '▼' ? '▶' : '▼';
+    }
+
+    function toggleFavorite(e, portalName) {
+        e.stopPropagation();
+        const idx = favorites.indexOf(portalName);
+        if (idx > -1) {
+            favorites.splice(idx, 1);
+        } else {
+            favorites.push(portalName);
+        }
+        saveFavorites();
+        renderPortalGrid();
+    }
+
+    function sortPortals() {
+        userPortals.sort((a, b) => a.name.localeCompare(b.name));
+        savePortals();
+        renderPortalGrid();
+    }
+
+    function showFavorites() {
+        const favPortals = userPortals.filter(p => favorites.includes(p.name));
+        if (favPortals.length === 0) {
+            alert('No favorite portals yet!');
+            return;
+        }
+        alert(`Your Favorites:\n${favPortals.map(p => `${p.icon} ${p.name}`).join('\n')}`);
+    }
+
+    function createPortalDialog() {
+        document.getElementById('portal-name').value = '';
+        document.getElementById('portal-url').value = '';
+        document.getElementById('portal-icon').value = CONFIG.DEFAULT_ICON;
+        document.getElementById('portal-category').value = 'Work';
+        document.getElementById('portal-modal').classList.add('active');
+        document.getElementById('portal-name').focus();
+    }
+
+    function closePortalModal() {
+        document.getElementById('portal-modal').classList.remove('active');
+    }
+
+    function saveNewPortal() {
+        const name = document.getElementById('portal-name').value.trim();
+        const url = document.getElementById('portal-url').value.trim();
+        const icon = document.getElementById('portal-icon').value.trim() || CONFIG.DEFAULT_ICON;
+        const category = document.getElementById('portal-category').value.trim() || 'Uncategorized';
+
+        if (!name || !url) {
+            alert('Please fill all fields!');
+            return;
+        }
+
+        const finalURL = sanitizeURL(url);
+        userPortals.push({ name, icon, url: finalURL, category });
+        savePortals();
+        renderPortalGrid();
+        closePortalModal();
+    }
+
+    function deletePortal(e, portalName) {
+        e.stopPropagation();
+        if (confirm(`Delete "${portalName}"?`)) {
+            userPortals = userPortals.filter(p => p.name !== portalName);
+            favorites = favorites.filter(f => f !== portalName);
+            savePortals();
+            saveFavorites();
+            renderPortalGrid();
+        }
+    }
+
+    function sanitizeURL(url) {
+        if (!url.startsWith('http://') && !url.startsWith('https://')) {
+            return 'https://' + url;
+        }
+        return url;
+    }
+
+    function openURL(url) {
+        window.open(url, '_blank');
+    }
+
+    function renderAppsList() {
+        const container = document.getElementById('everything-list');
+        container.innerHTML = '';
+
+        const allApps = [...CONFIG.SYSTEM_APPS, ...userPortals.map(p => p.name)].sort();
+        const uniqueApps = [...new Set(allApps)];
+
+        uniqueApps.forEach(app => {
+            const appEl = document.createElement('div');
+            appEl.className = 'app-item';
+            appEl.innerHTML = `<div class="app-icon">🔹</div><span>${app}</span>`;
+            appEl.addEventListener('click', () => {
+                const portal = userPortals.find(p => p.name === app);
+                if (portal) {
+                    openURL(portal.url);
+                }
+                closeStartMenu();
+            });
+            container.appendChild(appEl);
+        });
+    }
+
+    function filterApps() {
+        const query = document.getElementById('sys-search').value.toLowerCase();
+        const items = document.querySelectorAll('.app-item');
+        
+        items.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            item.style.display = text.includes(query) ? 'flex' : 'none';
+        });
+    }
+
+    function toggleEditMode() {
+        isEditMode = !isEditMode;
+        document.getElementById('desktop').classList.toggle('edit-active', isEditMode);
+        closeStartMenu();
+    }
+
+    function toggleStart() {
+        const menu = document.getElementById('start-menu');
+        menu.classList.toggle('open');
+    }
+
+    function closeStartMenu() {
+        document.getElementById('start-menu').classList.remove('open');
+    }
+
+    function showSettings() {
+        alert('Settings:\n- Total Portals: ' + userPortals.length + '\n- Favorites: ' + favorites.length + '\n- Theme: ' + (isDarkTheme ? 'Dark' : 'Light'));
+        closeStartMenu();
+    }
+
+    function showNotifications() {
+        alert('You have 3 notifications:\n✓ Welcome to Portal v300.1!\n✓ All data is saved locally\n✓ Enjoy your rainbow unicorn!');
+    }
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('sys-clock').textContent = now.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+    }
+
+    function startSystemClock() {
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+
+    window.addEventListener('load', bootSystem);
+</script>
+
+</body>
+</html>
